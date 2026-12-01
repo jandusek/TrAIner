@@ -653,7 +653,7 @@ async function appHost(req: Request, env: Env, url: URL): Promise<Response> {
 
   // Athlete-initiated AI evaluation of one workout. Gathers the workout, its
   // laps/notes/profile/focus and a cohort of comparable past sessions, renders
-  // one prompt, and makes a single glm-5.2 call — no tool loop (see evaluate.ts).
+  // one prompt, and makes a single EVAL_MODEL call — no tool loop (see evaluate.ts).
   // Synchronous: the AI call is a subrequest, not CPU time, so awaiting it
   // doesn't threaten the CPU limit; the client shows a spinner meanwhile.
   //
@@ -676,6 +676,7 @@ async function appHost(req: Request, env: Env, url: URL): Promise<Response> {
         try {
           result = await runEvaluation(env.AI, ctx);
         } catch (e) {
+          console.error("evaluate: ai_failed", body.source_id, e);
           return json({ error: "ai_failed", detail: e instanceof Error ? e.message : String(e) }, 502);
         }
       }
@@ -693,6 +694,7 @@ async function appHost(req: Request, env: Env, url: URL): Promise<Response> {
     try {
       result = await runEvaluation(env.AI, ctx);
     } catch (e) {
+      console.error("evaluate: ai_failed", body.source_id, e);
       return json({ error: "ai_failed", detail: e instanceof Error ? e.message : String(e) }, 502);
     }
     const { updated_at } = await persistEval(

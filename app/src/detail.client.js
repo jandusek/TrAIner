@@ -385,13 +385,14 @@ function mdToHtml(src) {
 // been edited more recently than the eval, a passive hint offers a refresh
 // without coupling the two saves.
 // Friendly author name for the eval byline, from the stored generated_by. The
-// in-app button records the Workers AI model id (e.g. "@cf/zai-org/glm-5.2");
+// in-app button records the Workers AI model id (e.g. "@cf/zai-org/glm-5.3-flash");
 // Claude-in-chat via MCP records "claude". NULL is legacy/unknown provenance —
 // historically all evals were Claude-authored, so that's the safe default.
 function evalAuthorLabel(generatedBy) {
   if (!generatedBy || generatedBy === "claude") return "Claude";
   const s = generatedBy.toLowerCase();
-  if (s.includes("glm-5.2")) return "GLM 5.2";
+  const m = s.match(/glm-(\d+(?:\.\d+)?)(-flash)?/);
+  if (m) return `GLM ${m[1]}${m[2] ? " Flash" : ""}`;
   if (s.includes("glm")) return "GLM";
   return generatedBy.split("/").pop(); // fallback: last path segment of the id
 }
@@ -1938,7 +1939,7 @@ function App() {
       if (!res.ok) {
         setGenError(
           d.error === "ai_failed"
-            ? "The model didn't respond — please try again."
+            ? `The model call failed${d.detail ? `: ${d.detail}` : " — please try again."}`
             : d.detail || d.error || "Generation failed — please try again.",
         );
         return;

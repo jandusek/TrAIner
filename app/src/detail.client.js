@@ -385,7 +385,7 @@ function mdToHtml(src) {
 // been edited more recently than the eval, a passive hint offers a refresh
 // without coupling the two saves.
 // Friendly author name for the eval byline, from the stored generated_by. The
-// in-app button records the Workers AI model id (e.g. "@cf/zai-org/glm-5.3-flash");
+// in-app button records the Workers AI model id (e.g. "@cf/deepseek-ai/deepseek-v4.1-flash-1017");
 // Claude-in-chat via MCP records "claude". NULL is legacy/unknown provenance —
 // historically all evals were Claude-authored, so that's the safe default.
 function evalAuthorLabel(generatedBy) {
@@ -393,6 +393,8 @@ function evalAuthorLabel(generatedBy) {
   const s = generatedBy.toLowerCase();
   const m = s.match(/glm-(\d+(?:\.\d+)?)(-flash)?/);
   if (m) return `GLM ${m[1]}${m[2] ? " Flash" : ""}`;
+  const d = s.match(/deepseek-v(\d+(?:\.\d+)?)(-flash)?/);
+  if (d) return `DeepSeek V${d[1]}${d[2] ? " Flash" : ""}`;
   if (s.includes("glm")) return "GLM";
   return generatedBy.split("/").pop(); // fallback: last path segment of the id
 }

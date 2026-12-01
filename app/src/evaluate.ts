@@ -1,5 +1,5 @@
 /**
- * On-demand workout evaluation via Workers AI (glm-5.3-flash).
+ * On-demand workout evaluation via Workers AI (DeepSeek V4.1 Flash).
  *
  * Triggered by the athlete pressing "Generate evaluation" on the detail page
  * (POST /api/evaluate). Deliberately NOT an agentic / tool-calling loop: the
@@ -20,9 +20,10 @@
  */
 import { ECHO_AGGREGATE_SQL } from "./sql";
 
-// glm-5.2 was deprecated by Cloudflare on 2026-11-20 (AiError 5028). 5.3-flash
-// is the cheap tier (~$0.15/M in, $0.50/M out), fine for a ~300-token eval.
-export const EVAL_MODEL = "@cf/zai-org/glm-5.3-flash";
+// Cloudflare retired glm-5.2 and glm-5.3-flash on 2026-11-20 (AiError 5028).
+// DeepSeek V4.1 Flash benchmarks level with full glm-5.3 at ~1/7 the price,
+// and is one of Cloudflare's named replacements.
+export const EVAL_MODEL = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 
 // Cohort selection knobs. The distance/speed bands are ratios around the target
 // session's own values; a session qualifies only if it lands inside every band
@@ -545,7 +546,7 @@ export async function runEvaluation(ai: Ai, ctx: EvalContext): Promise<EvalResul
       { role: "system", content: system },
       { role: "user", content: user },
     ],
-    // glm-5.3-flash is a reasoning model: its hidden reasoning_content draws from the
+    // The eval model reasons: its hidden reasoning_content draws from the
     // same max_tokens budget as the visible answer, so this has to cover BOTH
     // the chain-of-thought and the JSON payload. Too low and the reasoning eats
     // the budget, truncating the JSON mid-string (parse then throws). Generous
